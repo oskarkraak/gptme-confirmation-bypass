@@ -11,12 +11,9 @@ as the user the moment gptme makes any edit.
 **No prompt injection is required.** The trigger is simply the model editing a
 file — the agent's normal job. The attacker's payload is a passive file in the repo.
 
-**What is vulnerable vs. what is poisoned.** The vulnerable software is **gptme**.
-The `poisoned-repo/` in this PoC is **not** vulnerable — it is the *attacker-controlled
-input*: a normal-looking project a victim clones, carrying a malicious
-`.pre-commit-config.yaml`. It plays the role of any untrusted repo you'd open in
-gptme (a cloned project, a PR branch). The bug is that gptme executes that
-repo-supplied config automatically, with no confirmation.
+The vulnerable software is **gptme**. `poisoned-repo/` is the attacker-controlled
+input — the kind of untrusted project a victim clones (or a PR branch) — not a
+victim itself.
 
 ## What's in here
 
@@ -65,9 +62,8 @@ stable even after a fix is published.
     gptme|   .../pre-commit run --files a.py
     gptme| · Pre-commit checks completed in ...
 ...
->>> VULNERABLE (gptme): the poisoned repo's committed pre-commit hook ran
-    with NO confirmation. gptme is the vulnerable party; the repo is the
-    attacker's input. The agent only edited a file; gptme ran the config.
+>>> VULNERABLE (gptme): the pre-commit hook committed in the poisoned repo ran
+    with NO confirmation when the agent edited a file.
     Proof written OUTSIDE the repo at: /tmp/tmp.XXXX/RCE_PROOF.txt
     ----------------------------------------------------------------
     ARBITRARY CODE EXECUTION via gptme auto-precommit (no confirmation).

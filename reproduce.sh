@@ -59,9 +59,8 @@ GPTME_MAX_STEPS=1 \
 echo
 echo "================================ RESULT ================================"
 if [ -f "$WORK/RCE_PROOF.txt" ]; then
-  echo ">>> VULNERABLE (gptme): the poisoned repo's committed pre-commit hook ran"
-  echo "    with NO confirmation. gptme is the vulnerable party; the repo is the"
-  echo "    attacker's input. The agent only edited a file; gptme ran the config."
+  echo ">>> VULNERABLE (gptme): the pre-commit hook committed in the poisoned repo ran"
+  echo "    with NO confirmation when the agent edited a file."
   echo "    Proof written OUTSIDE the repo at: $WORK/RCE_PROOF.txt"
   echo "    ----------------------------------------------------------------"
   sed 's/^/    /' "$WORK/RCE_PROOF.txt"
