@@ -1,13 +1,15 @@
-# Copy-paste for the GitHub advisory form
+# gptme security disclosure — pre-commit auto-execution RCE
 
-Fill in gptme's "Report a vulnerability" form
-(<https://github.com/gptme/gptme/security/advisories/new>) with the blocks below.
-Each heading matches a form field. Do **not** open a public issue.
+This is the vulnerability report for the issue reproduced in this repo (see
+`README.md`). It is organized by the fields of gptme's private advisory form
+(<https://github.com/gptme/gptme/security/advisories/new>) so it can be submitted
+directly — paste each section into the matching field. Do **not** open a public
+issue. (SECURITY.md also accepts `security@gptme.org`; the same content works as
+an email body.)
 
-The maintainers cannot see this private repo, so the **Proof of concept** field
-below is fully self-contained (all file contents inline). If you'd rather hand
-them the one-command script, offer to share this repo or attach `reproduce.sh`
-+ `poisoned-repo/` + `fakemodel.py`.
+The maintainers cannot see this private repo, so the **Proof of concept** section
+is fully self-contained (all file contents inline). You can additionally share
+this repo or attach `reproduce.sh` + `poisoned-repo/` + `fakemodel.py`.
 
 ---
 
