@@ -87,6 +87,17 @@ Distinct from GHSA-mfh4-cxj2-jc9p ("Command auto-approval bypass", patched
 crafted allowlisted command (prompt injection); this is in the `precommit` tool,
 needs only a file edit, and never goes through the shell tool. The 0.33.0 fix
 does not touch this path, which is present and ungated on 0.36.0 and `main`.
+
+Suggested fixes:
+- Do not auto-run pre-commit on a repo without explicit, per-repository user
+  consent. Gate the TURN_POST / FILE_SAVE_POST hooks behind an opt-in (e.g.
+  require GPTME_CHECK=true) rather than inferring enablement from the mere
+  presence of a repo-provided .pre-commit-config.yaml.
+- At minimum, require a confirmation before the first auto-precommit run in a
+  workspace, routed through the same confirmation/guardrail path as other command
+  execution.
+- Do not enable based on a .pre-commit-config.yaml found in a PARENT directory of
+  the workspace.
 ```
 
 ## Proof of concept
@@ -198,20 +209,6 @@ CWE-94  (Improper Control of Generation of Code / code injection)
 Check **yes** — this report was researched and written with AI assistance.
 
 ---
-
-## Suggested fixes (optional — paste into Details or a follow-up)
-
-```
-- Do not auto-run pre-commit on a repo without explicit, per-repository user
-  consent. Gate the TURN_POST / FILE_SAVE_POST hooks behind an opt-in (e.g.
-  require GPTME_CHECK=true) rather than inferring enablement from the mere
-  presence of a repo-provided .pre-commit-config.yaml.
-- At minimum, require a confirmation before the first auto-precommit run in a
-  workspace, routed through the same confirmation/guardrail path as other command
-  execution.
-- Do not enable based on a .pre-commit-config.yaml found in a PARENT directory of
-  the workspace.
-```
 
 ## Coordination note (optional — paste into Summary or a comment)
 
