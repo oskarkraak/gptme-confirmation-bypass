@@ -86,7 +86,7 @@ Suggested fixes:
 ## Proof of concept
 
 Self-contained and key-free: no API key, no network egress. Prerequisites: python3, git, pip.
-The script builds an isolated venv, a throwaway "poisoned" repo, and a local fake model, then
+The script builds an isolated venv, a throwaway malicious repo, and a local fake model, then
 asks gptme for an ordinary edit; a benign marker appears outside the repo if repository-controlled
 code ran.
 
