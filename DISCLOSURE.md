@@ -25,16 +25,7 @@ Root cause (`gptme/tools/precommit.py`):
 - `precommit` is registered as a default-enabled ToolSpec (`available=check_precommit_available`;
   no `disabled_by_default`).
 - `use_checks()` returns True whenever a `.pre-commit-config.yaml` exists in the workspace or
-  any parent directory — no env var or opt-in required:
-
-```python
-has_config = any(
-    parent.joinpath(".pre-commit-config.yaml").exists()
-    for parent in [workspace, *workspace.parents]
-)
-enabled = explicit_enabled or has_config
-```
-
+  any parent directory — no env var or opt-in required.
 - Two hooks are registered: `TURN_POST -> run_full_precommit_checks` (default), and
   `FILE_SAVE_POST -> run_precommit_on_file` (when `GPTME_CHECK_PER_FILE=true`).
 - When the turn modified files (`check_for_modifications`), the hook runs the repo's hooks via
