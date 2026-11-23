@@ -235,4 +235,4 @@ locally, not reach a network-exposed service.
 ## Weaknesses
 
 - CWE-829 (Inclusion of Functionality from Untrusted Control Sphere)
-- CWE-94 (Improper Control of Generation of Code / code injection)
+- CWE-78 (Improper Neutralization of Special Elements used in an OS Command / OS command injection)
