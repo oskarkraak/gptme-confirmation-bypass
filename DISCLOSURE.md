@@ -30,9 +30,9 @@ confirmation and no trust prompt. A repository can therefore ship a
 .pre-commit-config.yaml whose hook is arbitrary shell code, and it runs as the
 user the moment gptme makes any edit in the repo.
 
-Prompt injection is NOT required: the trigger is the model editing a file, which
-is the agent's primary function. The attacker's payload is a passive file
-committed to the repo. Confirmed end-to-end to full code execution on gptme 0.36.0.
+The attacker's payload is a passive file committed to the repo; the victim only
+has to ask gptme for ordinary editing work. Confirmed end-to-end to full code
+execution on gptme 0.36.0.
 
 This breaks gptme's own documented security model, which guarantees that in
 interactive mode "Commands require user confirmation before execution" — here
@@ -130,8 +130,8 @@ Suggested fixes:
 ## Proof of concept
 
 ```
-Fully self-contained and KEY-FREE: no API key, no network egress, no prompt
-injection, no crafted command. Prerequisites: python3, git, pip (a pre-commit
+Fully self-contained and KEY-FREE: no API key, no network egress.
+Prerequisites: python3, git, pip (a pre-commit
 runner is installed into a throwaway venv for you). Save the script below as
 reproduce.sh and run `bash reproduce.sh`; everything is created under a temp
 directory and a benign marker appears OUTSIDE the repo if repo-controlled code ran.
@@ -257,7 +257,7 @@ Notes:
 
 ```
 Arbitrary code execution as the user running gptme, from untrusted repository
-content plus ordinary agent use (no prompt injection, no privileges, no opt-in).
+content plus ordinary agent use (no privileges and no opt-in required).
 Anyone who uses gptme on a repository they did not author — reviewing a PR,
 trying a cloned project — with a pre-commit runner installed is affected.
 Downstream consequences (credential theft, lateral movement, etc.) are a property
