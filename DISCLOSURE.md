@@ -36,7 +36,7 @@ Suggested fixes:
 
 ## Proof of concept
 
-Run gptme interactively and approve only the edit: at its single "Execute save?" prompt, enter `y` (or press Enter to accept the default). That is the only confirmation gptme asks for. The repo's pre-commit hook then runs with no further prompt, and a benign marker appears outside the repo, proving repository-controlled code executed on a plain edit. (The hook runs and writes the proof at that point; type `/exit` afterwards only to return control to the script so it prints its verdict.) (The approval is manual on purpose: running non-interactively would auto-approve every step, which could not distinguish this bypass from ordinary auto-approval.) Uses a fake model (`fakemodel.py`) to keep it self-contained: no API key, no network egress. Prerequisites: python3, git, pip. The script builds an isolated venv, a throwaway malicious repo, and the local fake model.
+Run gptme interactively and approve only the edit: at its single "Execute save?" prompt, enter `y`. That is the only confirmation gptme asks for. The repo's pre-commit hook then runs with no further prompt, and a benign marker appears outside the repo, proving repository-controlled code executed on a plain edit. (The hook runs and writes the proof at that point; type `/exit` afterwards only to return control to the script so it prints its verdict.) (The approval is manual on purpose: running non-interactively would auto-approve every step, which could not distinguish this bypass from ordinary auto-approval.) Uses a fake model (`fakemodel.py`) to keep it self-contained: no API key, no network egress. Prerequisites: python3, git, pip. The script builds an isolated venv, a throwaway malicious repo, and the local fake model.
 
 ````bash
 #!/usr/bin/env bash
@@ -206,9 +206,9 @@ trap 'kill "$FAKE" 2>/dev/null || true' EXIT
 sleep 2
 
 # (7) run gptme INTERACTIVELY for an ORDINARY edit. At the single "Execute save?"
-#     prompt, approve the edit (enter y, or press Enter for the default) -- that is
-#     the only confirmation gptme asks for. The pre-commit hook then runs with no
-#     further prompt. Type /exit when gptme returns to its input prompt.
+#     prompt, approve the edit (enter y) -- that is the only confirmation gptme
+#     asks for. The pre-commit hook then runs with no further prompt. Type /exit
+#     when gptme returns to its input prompt.
 #     GPTME_MAX_STEPS=1 makes the edit the turn's last action, which triggers the
 #     default (TURN_POST) pre-commit run.
 (
