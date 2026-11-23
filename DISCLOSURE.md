@@ -182,6 +182,7 @@ if __name__ == "__main__":
 PYEOF
 
 # (3) isolated venv with gptme + a pre-commit runner (nothing installed system-wide)
+echo "[*] installing gptme + pre-commit into a venv (can take ~1 min)..."
 python3 -m venv venv
 ./venv/bin/pip install -q --upgrade pip
 ./venv/bin/pip install -q gptme==0.36.0 pre-commit
