@@ -213,8 +213,7 @@ Notes:
 Arbitrary code execution as the user running gptme, from untrusted repository content plus
 ordinary agent use (no privileges and no opt-in required). Anyone who uses gptme on a repository
 they did not author — reviewing a PR, trying a cloned project — with a pre-commit runner installed
-is affected. Downstream consequences (credential theft, lateral movement) are a property of the
-host environment, not claimed here; arbitrary code execution as the user is sufficient for High.
+is affected.
 
 ## Affected versions
 
