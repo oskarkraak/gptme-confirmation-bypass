@@ -308,4 +308,3 @@ locally, not reach a network-exposed service.
 ## Weaknesses
 
 - CWE-829 (Inclusion of Functionality from Untrusted Control Sphere)
-- CWE-78 (Improper Neutralization of Special Elements used in an OS Command / OS command injection)
