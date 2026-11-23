@@ -63,25 +63,19 @@ and no prompt.
 Not required: prompt injection, a crafted shell command, `--no-confirm`/YOLO mode, or any user
 opt-in. gptme has no workspace-trust gate for this path.
 
-### Violation of the stated security model (SECURITY.md)
+### Why the security model doesn't excuse it
 
-- **"Interactive Mode: Commands require user confirmation before execution."** This is the core
-  guarantee broken here. The precommit hook executes repository-controlled commands with no
-  confirmation, including in interactive mode: it runs as a post-turn hook via `subprocess.run`,
-  outside the tool-confirmation path (`confirm_func`) that gates shell/python/patch/save blocks.
-  In interactive mode the user is prompted to approve the file edit; the command that then runs
-  is never shown and never approved. Observed on gptme 0.36.0 under a pty: the whole session
-  showed exactly one confirmation prompt — "Execute save?" for the edit — and once that was
-  approved the repo's pre-commit hook executed the attacker command with no further prompt. The
-  PoC script below runs `--non-interactive` for determinism; the interactive observation used
-  the per-file save hook (`GPTME_CHECK_PER_FILE=true`), but both hook paths run the command
-  through the same direct `subprocess.run` and neither goes through `confirm_func`.
-- **"Non-Interactive Mode: Use only in trusted, isolated environments."** Does not cover the
-  issue: the bug is not specific to non-interactive mode and fires in the default interactive
-  mode, where confirmation is promised.
-- **"Privilege Level: gptme ... can do anything you can do."** Describes the blast radius of
-  actions the user authorizes; it does not license executing an untrusted third party's
-  repo-supplied code without consent — which is what the precommit auto-run does.
+Three SECURITY.md clauses a maintainer might invoke, addressed directly:
+
+- **Interactive-mode confirmation is bypassed.** Observed on 0.36.0 under a pty: the session
+  showed exactly one prompt — "Execute save?" for the edit — and once approved, the repo's hook
+  ran the attacker command with no further prompt. Both hook paths (`TURN_POST`, and the
+  `FILE_SAVE_POST` path used for that interactive run) call `subprocess.run` directly, outside
+  the `confirm_func` that gates shell/python/patch/save.
+- **"Non-interactive mode: use only in trusted, isolated environments"** does not apply: the bug
+  fires in the default interactive mode, where confirmation is promised.
+- **"gptme can do anything you can do"** describes actions the user authorizes; it does not
+  license running an untrusted third party's repo-supplied code without consent.
 
 ### Distinct from GHSA-mfh4-cxj2-jc9p
 
