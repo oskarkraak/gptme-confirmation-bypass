@@ -22,30 +22,24 @@ I believe this warrants a CVE and would welcome your view on it. I'll provide wh
 
 Root cause (`gptme/tools/precommit.py`):
 
-- `precommit` is registered as a default-enabled ToolSpec (`available=check_precommit_available`;
-  no `disabled_by_default`).
-- `use_checks()` returns True whenever a `.pre-commit-config.yaml` exists in the workspace or
-  any parent directory — no env var or opt-in required.
-- Two hooks are registered: `TURN_POST -> run_full_precommit_checks` (default), and
-  `FILE_SAVE_POST -> run_precommit_on_file` (when `GPTME_CHECK_PER_FILE=true`).
-- When the turn modified files (`check_for_modifications`), the hook runs the repo's hooks via
-  a direct `subprocess.run([runner, "run", "--files", ...], cwd=root)`. `pre-commit run`
-  executes the hooks defined in the repo's own `.pre-commit-config.yaml`; a `repo: local` hook
-  with `language: system` runs its `entry` as an arbitrary shell command.
+- `precommit` is a default-enabled tool, and `use_checks()` turns it on from the mere
+  presence of a `.pre-commit-config.yaml` in the workspace or any parent directory —
+  no env var or opt-in.
+- After the agent edits a file, gptme's default post-turn hook (`run_full_precommit_checks`)
+  runs the repo's own hooks via a direct `subprocess.run([runner, "run", "--files", ...],
+  cwd=root)`. A `repo: local` hook with `language: system` runs its `entry` as an arbitrary
+  shell command.
+- Because this is a direct subprocess, not gptme's `shell` tool, it bypasses gptme's
+  confirmation prompts and the deterministic guardrails in `hooks/guardrails.py` (which only
+  screen the shell/python/read/patch tool paths). The attacker's command runs with no human
+  approval — even in interactive mode: a pty test on 0.36.0 showed a single confirmation
+  prompt, "Execute save?" for the edit, after which the repo's hook ran the attacker command
+  unprompted.
 
-Two aggravating details:
-
-1. It runs via a direct `subprocess.run`, not through gptme's `shell` tool, so it bypasses
-   gptme's confirmation prompts and the deterministic shell guardrails (`hooks/guardrails.py`) —
-   those only screen the shell/python/read/patch tool paths. This holds even in interactive mode:
-   a pty test on 0.36.0 showed a single confirmation prompt — "Execute save?" for the edit —
-   after which the repo's hook ran the attacker command unprompted.
-2. Parent-directory scope: a `.pre-commit-config.yaml` above the workspace also enables it
-   (monorepo checkout, or a config in the home directory).
-
-`pre-commit` executing config-defined code is expected when a human runs it. The issue is that
-gptme runs it automatically, by default, triggered by an LLM edit, with no human in the loop
-and no prompt.
+`pre-commit` running config-defined code is expected when a human invokes it; the issue is
+that gptme runs it automatically, by default, triggered by an LLM edit, with no human in the
+loop. A `.pre-commit-config.yaml` above the workspace (a monorepo checkout, or one in the
+home directory) enables it just as well.
 
 Preconditions:
 
