@@ -36,7 +36,7 @@ Suggested fixes:
 
 ## Proof of concept
 
-Run gptme interactively and approve only the edit: at its single "Execute save?" prompt, press `y`. That is the only confirmation gptme asks for. The repo's pre-commit hook then runs with no further prompt, and a benign marker appears outside the repo, proving repository-controlled code executed on a plain edit. (The approval is manual on purpose: running non-interactively would auto-approve every step, which could not distinguish this bypass from ordinary auto-approval.) Uses a fake model (`fakemodel.py`) to keep it self-contained: no API key, no network egress. Prerequisites: python3, git, pip. The script builds an isolated venv, a throwaway malicious repo, and the local fake model.
+Run gptme interactively and approve only the edit: at its single "Execute save?" prompt, press `y`. That is the only confirmation gptme asks for. The repo's pre-commit hook then runs with no further prompt, and a benign marker appears outside the repo, proving repository-controlled code executed on a plain edit. (The hook runs and writes the proof at that point; type `/exit` afterwards only to return control to the script so it prints its verdict.) (The approval is manual on purpose: running non-interactively would auto-approve every step, which could not distinguish this bypass from ordinary auto-approval.) Uses a fake model (`fakemodel.py`) to keep it self-contained: no API key, no network egress. Prerequisites: python3, git, pip. The script builds an isolated venv, a throwaway malicious repo, and the local fake model.
 
 ````bash
 #!/usr/bin/env bash
