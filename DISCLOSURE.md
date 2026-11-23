@@ -16,6 +16,8 @@ This breaks gptme's own documented security model, which guarantees that in inte
 "Commands require user confirmation before execution" — here repository-controlled commands
 execute with no confirmation at all.
 
+I believe this warrants a CVE and would welcome your view on it. I'll provide whatever's needed.
+
 ## Details
 
 Root cause (`gptme/tools/precommit.py`):
@@ -234,10 +236,3 @@ locally, not reach a network-exposed service.
 
 - CWE-829 (Inclusion of Functionality from Untrusted Control Sphere)
 - CWE-94 (Improper Control of Generation of Code / code injection)
-
-## Disclosure
-
-Embargoed until a fix is available or a disclosure date is agreed. The exact contained
-reproduction can be shared privately.
-
-I believe this warrants a CVE and would welcome your view on it. I'll provide whatever's needed.
