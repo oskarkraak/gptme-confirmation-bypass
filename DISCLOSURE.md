@@ -227,11 +227,8 @@ is affected.
 CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H  →  7.8 (High)
 ```
 
-`AV:L` because exploitation requires the victim to obtain the malicious repo and run gptme on it
-locally — a deliberate local step, unlike a network-reachable service. A reasonable alternate
-reading, `AC:H` (counting the installed pre-commit runner as attack complexity), gives 7.0, also
-High; nothing here reaches Critical (which needs ≥ 9.0). Suggested rating, deferring to the
-maintainers' assessment.
+`AV:L`: exploitation requires the victim to obtain the malicious repo and run gptme on it
+locally, not reach a network-exposed service. Suggested rating; the final call is yours.
 
 ## Weaknesses
 
