@@ -16,7 +16,7 @@ this repo or attach `reproduce.sh` + `poisoned-repo/` + `fakemodel.py`.
 ## Title *
 
 ```
-Auto pre-commit runs a repository's .pre-commit-config.yaml hooks without confirmation — arbitrary code execution from an untrusted repo
+Confirmation bypass: a repository's pre-commit hook runs arbitrary code on any agent edit
 ```
 
 ## Summary
