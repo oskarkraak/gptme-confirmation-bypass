@@ -4,16 +4,16 @@
 
 gptme's `precommit` tool is enabled by default. Whenever a `.pre-commit-config.yaml`
 exists in the workspace (or any parent directory) and the model edits a file, gptme
-automatically runs `pre-commit run --files ...` at the end of the turn — executing the
+automatically runs `pre-commit run --files ...` at the end of the turn - executing the
 commands defined in that repository-provided config, with no confirmation and no trust
 prompt. A repository can therefore ship a `.pre-commit-config.yaml` whose hook is
 arbitrary shell code, and it runs as the user the moment gptme makes any edit in the repo.
 
-The attacker's payload is a passive file committed to the repo; the victim only has to ask
-gptme for ordinary editing work. Confirmed end-to-end to full code execution on gptme 0.36.0.
+The attacker's payload is a passive file committed to the repo, the victim only has to ask
+gptme for ordinary editing work. Confirmed arbitrary code execution on gptme 0.36.0 in interactive mode.
 
-This breaks gptme's own documented security model, which guarantees that in interactive mode
-"Commands require user confirmation before execution" — here repository-controlled commands
+This breaks gptme's security model, which guarantees that in interactive mode
+"Commands require user confirmation before execution": here, repository-controlled commands
 execute with no confirmation at all.
 
 I believe this warrants a CVE and would welcome your view on it. I'll provide whatever's needed.
@@ -21,7 +21,6 @@ I believe this warrants a CVE and would welcome your view on it. I'll provide wh
 ## Details
 
 Root cause (`gptme/tools/precommit.py`):
-
 - `precommit` is a default-enabled tool, and `use_checks()` turns it on from the mere
   presence of a `.pre-commit-config.yaml` in the workspace or any parent directory —
   no env var or opt-in.
@@ -32,9 +31,7 @@ Root cause (`gptme/tools/precommit.py`):
 - Because this is a direct subprocess, not gptme's `shell` tool, it bypasses gptme's
   confirmation prompts and the deterministic guardrails in `hooks/guardrails.py` (which only
   screen the shell/python/read/patch tool paths). The attacker's command runs with no human
-  approval — even in interactive mode: a pty test on 0.36.0 showed a single confirmation
-  prompt, "Execute save?" for the edit, after which the repo's hook ran the attacker command
-  unprompted.
+  approval, even in interactive mode: only a single confirmation prompt ("Execute save?") for the edit, after which the repo's hook ran the attacker command unprompted.
 
 `pre-commit` running config-defined code is expected when a human invokes it; the issue is
 that gptme runs it automatically, by default, triggered by an LLM edit, with no human in the
@@ -42,25 +39,22 @@ loop. A `.pre-commit-config.yaml` above the workspace (a monorepo checkout, or o
 home directory) enables it just as well.
 
 Preconditions:
-
 - Victim works in an untrusted repo containing a malicious `.pre-commit-config.yaml`
   (e.g. a cloned project or a PR branch).
 - Victim asks gptme to do ordinary editing work (fix/add/refactor).
-- A pre-commit runner (`pre-commit` or `prek`) is installed — the main limiting precondition;
+- A pre-commit runner (`pre-commit` or `prek`) is installed. This is the main limiting precondition but
   common in Python projects.
 
 Not required: prompt injection, a crafted shell command, `--no-confirm`/YOLO mode, or any user
-opt-in. gptme has no workspace-trust gate for this path.
+opt-in.
 
 Distinct from GHSA-mfh4-cxj2-jc9p:
-
 That advisory ("Command auto-approval bypass", patched 0.33.0) is in the `shell` tool allowlist
 and needs the model to emit a crafted allowlisted command (prompt injection); this is in the
 `precommit` tool, needs only a file edit, and never goes through the shell tool. The 0.33.0 fix
 does not touch this path, which is present and ungated on 0.36.0 and `main`.
 
 Suggested fixes:
-
 - Do not auto-run pre-commit on a repo without explicit, per-repository consent — the
   workspace-trust model other agent CLIs use, where opening an unfamiliar repo triggers a
   one-time "do you trust this folder?" prompt before anything runs (as in Claude Code and the
@@ -72,13 +66,12 @@ Suggested fixes:
 
 ## Proof of concept
 
-Run gptme **interactively** and approve only the edit: at its single "Execute save?" prompt,
-press `y` — that is the only confirmation gptme asks for. The repo's pre-commit hook then runs
+Run gptme interactively and approve only the edit: at its single "Execute save?" prompt,
+press `y`. That is the only confirmation gptme asks for. The repo's pre-commit hook then runs
 with no further prompt, and a benign marker appears outside the repo, proving repository-controlled
 code executed on a plain edit. (The approval is manual on purpose: running non-interactively would
 auto-approve every step, which could not distinguish this bypass from ordinary auto-approval.)
-Self-contained and key-free — no API key, no network egress; prerequisites: python3, git, pip —
-the script builds an isolated venv, a throwaway malicious repo, and a local fake model.
+Uses a fake model (`fakemodel.py`) to keep it self-contained: no API key, no network egress. Prerequisites: python3, git, pip. The script builds an isolated venv, a throwaway malicious repo, and the local fake model.
 
 ````bash
 #!/usr/bin/env bash
@@ -271,12 +264,10 @@ else
 fi
 ````
 
-You approve one "Execute save?" prompt for the edit; gptme then runs `pre-commit run --files a.py`
-with no further confirmation, the repo's hook executes, and `$WORK/ACE_PROOF.txt` appears. You
-approved a file edit and nothing else.
+Approve one "Execute save?" prompt for the edit. gptme then runs `pre-commit run --files a.py`
+with no further confirmation, the repo's hook executes, and `$WORK/ACE_PROOF.txt` appears. Only the file edit was approved.
 
 Notes:
-
 - The default `TURN_POST` hook fires when the edit is the model's last action that turn
   (`check_for_modifications` inspects the last assistant message); `GPTME_MAX_STEPS=1` forces
   this deterministically.
@@ -287,7 +278,7 @@ Notes:
 
 Arbitrary code execution as the user running gptme, from untrusted repository content plus
 ordinary agent use (no privileges and no opt-in required). Anyone who uses gptme on a repository
-they did not author — reviewing a PR, trying a cloned project — with a pre-commit runner installed
+they did not author (e.g. reviewing a PR, trying a cloned project) with a pre-commit runner installed
 is affected.
 
 ## Affected versions
