@@ -219,10 +219,12 @@ is sufficient for High.
   CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H
   ```
 
-  → **7.8, High**. (Robust across readings: `AC:H`, counting the installed
-  pre-commit runner as complexity, gives 7.0 — still High; `AV:N`, counting the
-  repo as a network-delivered payload, gives 8.8 — Critical. The installed-runner
-  precondition is what keeps it out of Critical.)
+  → **7.8, High** (suggested; final rating is yours). `AV:L` because exploitation
+  requires the victim to obtain the malicious repo and run gptme on it locally —
+  a deliberate local step, unlike a network-reachable service. (A reasonable
+  alternate reading, `AC:H`, counting the installed pre-commit runner as attack
+  complexity, gives 7.0 — also High; nothing here reaches Critical, which needs
+  ≥ 9.0.)
 
 ## Weaknesses (CWE)
 
@@ -242,4 +244,7 @@ Check **yes** — this report was researched and written with AI assistance.
 ```
 Embargoed until a fix is available or a disclosure date is agreed. Happy to share
 the exact contained reproduction (one-command script) privately.
+
+I believe this warrants a CVE and would welcome your view on it. I'll provide
+whatever's needed.
 ```
