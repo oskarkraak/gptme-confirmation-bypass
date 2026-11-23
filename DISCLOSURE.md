@@ -33,6 +33,10 @@ user the moment gptme makes any edit in the repo.
 Prompt injection is NOT required: the trigger is the model editing a file, which
 is the agent's primary function. The attacker's payload is a passive file
 committed to the repo. Confirmed end-to-end to full code execution on gptme 0.36.0.
+
+This breaks gptme's own documented security model, which guarantees that in
+interactive mode "Commands require user confirmation before execution" — here
+repository-controlled commands execute with no confirmation at all.
 ```
 
 ## Details
@@ -81,6 +85,24 @@ Preconditions:
   precondition; common in Python projects.
 NOT required: prompt injection, a crafted shell command, --no-confirm/YOLO mode,
 or any user opt-in. gptme has no workspace-trust gate for this path.
+
+Violation of gptme's stated security model (SECURITY.md):
+- "Interactive Mode: Commands require user confirmation before execution." This
+  is the core guarantee broken here. The precommit hook executes repository-
+  controlled commands with NO confirmation, INCLUDING in interactive mode: it
+  runs as a post-turn hook (TURN_POST) via subprocess.run, OUTSIDE the tool-
+  confirmation path (confirm_func) that gates shell/python/patch/save blocks. In
+  interactive mode the user is prompted to approve the file edit; the command
+  that then runs is never shown and never approved. (The PoC uses --non-interactive
+  only to make the model's single edit deterministic without a human at the
+  prompt; the hook code path is identical in interactive mode.)
+- "Non-Interactive Mode: Use only in trusted, isolated environments." This clause
+  does NOT cover the issue: the bug is not specific to non-interactive mode and
+  fires in the default interactive mode, where confirmation is promised.
+- "Privilege Level: gptme ... can do anything you can do." This describes the
+  blast radius of actions the user authorizes; it does not license executing an
+  untrusted third party's repo-supplied code without consent — which is exactly
+  what the precommit auto-run does.
 
 Distinct from GHSA-mfh4-cxj2-jc9p ("Command auto-approval bypass", patched
 0.33.0): that bug is in the `shell` tool allowlist and needs the model to emit a
