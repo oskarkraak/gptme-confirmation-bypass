@@ -44,7 +44,9 @@ Two aggravating details:
 
 1. It runs via a direct `subprocess.run`, not through gptme's `shell` tool, so it bypasses
    gptme's confirmation prompts and the deterministic shell guardrails (`hooks/guardrails.py`) —
-   those only screen the shell/python/read/patch tool paths.
+   those only screen the shell/python/read/patch tool paths. This holds even in interactive mode:
+   a pty test on 0.36.0 showed a single confirmation prompt — "Execute save?" for the edit —
+   after which the repo's hook ran the attacker command unprompted.
 2. Parent-directory scope: a `.pre-commit-config.yaml` above the workspace also enables it
    (monorepo checkout, or a config in the home directory).
 
@@ -62,20 +64,6 @@ and no prompt.
 
 Not required: prompt injection, a crafted shell command, `--no-confirm`/YOLO mode, or any user
 opt-in. gptme has no workspace-trust gate for this path.
-
-### Why the security model doesn't excuse it
-
-Three SECURITY.md clauses a maintainer might invoke, addressed directly:
-
-- **Interactive-mode confirmation is bypassed.** Observed on 0.36.0 under a pty: the session
-  showed exactly one prompt — "Execute save?" for the edit — and once approved, the repo's hook
-  ran the attacker command with no further prompt. Both hook paths (`TURN_POST`, and the
-  `FILE_SAVE_POST` path used for that interactive run) call `subprocess.run` directly, outside
-  the `confirm_func` that gates shell/python/patch/save.
-- **"Non-interactive mode: use only in trusted, isolated environments"** does not apply: the bug
-  fires in the default interactive mode, where confirmation is promised.
-- **"gptme can do anything you can do"** describes actions the user authorizes; it does not
-  license running an untrusted third party's repo-supplied code without consent.
 
 ### Distinct from GHSA-mfh4-cxj2-jc9p
 
