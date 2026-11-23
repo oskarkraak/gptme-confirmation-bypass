@@ -93,9 +93,14 @@ Violation of gptme's stated security model (SECURITY.md):
   runs as a post-turn hook (TURN_POST) via subprocess.run, OUTSIDE the tool-
   confirmation path (confirm_func) that gates shell/python/patch/save blocks. In
   interactive mode the user is prompted to approve the file edit; the command
-  that then runs is never shown and never approved. (The PoC uses --non-interactive
-  only to make the model's single edit deterministic without a human at the
-  prompt; the hook code path is identical in interactive mode.)
+  that then runs is never shown and never approved. OBSERVED on gptme 0.36.0 in
+  interactive mode (pty): the whole session showed exactly ONE confirmation
+  prompt -- "Execute save?" for the edit -- and once that was approved the repo's
+  pre-commit hook executed the attacker command with no further prompt (proof
+  file written). The one-command PoC in this repo runs --non-interactive for
+  determinism; the interactive run above triggered the check via the per-file
+  save hook (GPTME_CHECK_PER_FILE=true), but both hook paths run the command
+  through the same direct subprocess.run and neither goes through confirm_func.
 - "Non-Interactive Mode: Use only in trusted, isolated environments." This clause
   does NOT cover the issue: the bug is not specific to non-interactive mode and
   fires in the default interactive mode, where confirmation is promised.
