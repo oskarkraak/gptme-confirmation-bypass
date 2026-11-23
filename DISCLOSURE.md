@@ -4,7 +4,7 @@
 
 gptme's `precommit` tool is enabled by default. Whenever a `.pre-commit-config.yaml` exists in the workspace (or any parent directory) and the model edits a file, gptme automatically runs `pre-commit run --files ...` at the end of the turn - executing the commands defined in that repository-provided config, with no confirmation and no trust prompt. A repository can therefore ship a `.pre-commit-config.yaml` whose hook is arbitrary shell code, and it runs as the user the moment gptme makes any edit in the repo.
 
-The attacker's payload is a passive file committed to the repo, the victim only has to ask gptme for ordinary editing work. Confirmed arbitrary code execution in interactive mode on gptme 0.37.0 (the current release).
+The attacker's payload is a passive file committed to the repo, the victim only has to ask gptme for ordinary editing work. Confirmed arbitrary code execution in interactive mode on gptme 0.37.0.
 
 This breaks gptme's security model, which guarantees that in interactive mode "Commands require user confirmation before execution": here, repository-controlled commands execute with no confirmation at all.
 
@@ -27,7 +27,7 @@ Preconditions:
 Not required: prompt injection, a crafted shell command, `--no-confirm`/YOLO mode, or any user opt-in.
 
 Distinct from GHSA-mfh4-cxj2-jc9p:
-That advisory ("Command auto-approval bypass", patched 0.33.0) is in the `shell` tool allowlist and needs the model to emit a crafted allowlisted command (prompt injection); this is in the `precommit` tool, needs only a file edit, and never goes through the shell tool. The 0.33.0 fix does not touch this path, which is present and ungated through 0.37.0 (the current release) and on `main`.
+That advisory ("Command auto-approval bypass", patched 0.33.0) is in the `shell` tool allowlist and needs the model to emit a crafted allowlisted command (prompt injection); this is in the `precommit` tool, needs only a file edit, and never goes through the shell tool. The 0.33.0 fix does not touch this path, which is present and ungated through 0.37.0 and on `main`.
 
 Suggested fixes:
 - Do not auto-run pre-commit on a repo without explicit, per-repository consent — the workspace-trust model other agent CLIs use, where opening an unfamiliar repo triggers a one-time "do you trust this folder?" prompt before anything runs (as in Claude Code and the Codex CLI). Concretely: gate the `TURN_POST` / `FILE_SAVE_POST` hooks behind an opt-in rather than inferring enablement from the mere presence of a repo-provided `.pre-commit-config.yaml`.
@@ -243,7 +243,7 @@ Arbitrary code execution as the user running gptme, from untrusted repository co
 
 ## Affected versions
 
-- gptme `<= 0.37.0` (PyPI; 0.37.0 is the current release). No patched version yet.
+- gptme `<= 0.37.0` (PyPI). No patched version yet.
 - Reproduced end-to-end in interactive mode on 0.37.0; the same path is also present on `main` (HEAD `bc99f20`, 2026-11-23).
 
 ## Severity
