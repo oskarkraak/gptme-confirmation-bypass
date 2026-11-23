@@ -54,7 +54,7 @@ Two aggravating details:
 gptme runs it automatically, by default, triggered by an LLM edit, with no human in the loop
 and no prompt.
 
-### Preconditions
+Preconditions:
 
 - Victim works in an untrusted repo containing a malicious `.pre-commit-config.yaml`
   (e.g. a cloned project or a PR branch).
@@ -65,14 +65,14 @@ and no prompt.
 Not required: prompt injection, a crafted shell command, `--no-confirm`/YOLO mode, or any user
 opt-in. gptme has no workspace-trust gate for this path.
 
-### Distinct from GHSA-mfh4-cxj2-jc9p
+Distinct from GHSA-mfh4-cxj2-jc9p:
 
 That advisory ("Command auto-approval bypass", patched 0.33.0) is in the `shell` tool allowlist
 and needs the model to emit a crafted allowlisted command (prompt injection); this is in the
 `precommit` tool, needs only a file edit, and never goes through the shell tool. The 0.33.0 fix
 does not touch this path, which is present and ungated on 0.36.0 and `main`.
 
-### Suggested fixes
+Suggested fixes:
 
 - Do not auto-run pre-commit on a repo without explicit, per-repository user consent. Gate the
   `TURN_POST` / `FILE_SAVE_POST` hooks behind an opt-in rather than inferring enablement from
