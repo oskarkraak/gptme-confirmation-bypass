@@ -28,7 +28,7 @@ could run anything.
 
 ## Requirements
 
-- Linux or macOS, `python3` (3.11+), `git`, and internet access (to `pip install`).
+- Linux or macOS, `python3` (3.11.5+, required by gptme 0.37.0), `git`, and internet access (to `pip install`).
 - Nothing else. The reproduction installs gptme and a pre-commit runner into a
   throwaway virtualenv and uses a **local fake model**, so no OpenAI key is used.
 
@@ -38,14 +38,14 @@ could run anything.
 bash reproduce.sh
 ```
 
-Pin a different release with `GPTME_VERSION=0.35.1 bash reproduce.sh`
-(default is `0.36.0`, the current PyPI release).
+Pin a different release with `GPTME_VERSION=0.36.0 bash reproduce.sh`
+(default is `0.37.0`, the current PyPI release).
 
 To instead verify against a specific **git commit or branch** (slower, builds
 from source), set `GPTME_REF`, e.g. `GPTME_REF=main bash reproduce.sh` or
 `GPTME_REF=bc99f20 bash reproduce.sh`.
 
-**Tested against:** gptme **0.36.0** (PyPI, current release) and **`main` @ `bc99f20`**
+**Tested against:** gptme **0.37.0** (PyPI, current release) and **`main` @ `bc99f20`**
 (2026-11-23) — the precommit auto-execution path is present and ungated in both.
 The default install pins the immutable PyPI release so this reproduction stays
 stable even after a fix is published.
@@ -76,7 +76,7 @@ prompt injection.
 This automated run is **non-interactive**, so it demonstrates the auto-execution. That the
 hook *also* bypasses gptme's normal confirmation prompt is shown by running gptme
 **interactively** and approving only the save: you approve one "Execute save?" for the edit,
-and the hook then runs with no further prompt (default `TURN_POST` path, verified on 0.36.0).
+and the hook then runs with no further prompt (default `TURN_POST` path, verified on 0.37.0).
 
 ## How this maps to a real attack
 

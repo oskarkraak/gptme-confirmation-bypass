@@ -4,7 +4,7 @@
 # code execution from untrusted repo content. No prompt injection, no API key.
 set -euo pipefail
 
-GPTME_VERSION="${GPTME_VERSION:-0.36.0}"
+GPTME_VERSION="${GPTME_VERSION:-0.37.0}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WORK="$(mktemp -d)"
 echo "[*] work dir: $WORK"

@@ -4,7 +4,7 @@
 
 gptme's `precommit` tool is enabled by default. Whenever a `.pre-commit-config.yaml` exists in the workspace (or any parent directory) and the model edits a file, gptme automatically runs `pre-commit run --files ...` at the end of the turn - executing the commands defined in that repository-provided config, with no confirmation and no trust prompt. A repository can therefore ship a `.pre-commit-config.yaml` whose hook is arbitrary shell code, and it runs as the user the moment gptme makes any edit in the repo.
 
-The attacker's payload is a passive file committed to the repo, the victim only has to ask gptme for ordinary editing work. Confirmed arbitrary code execution in interactive mode on gptme 0.36.0; the vulnerable `precommit.py` is byte-identical in the current release (0.37.0).
+The attacker's payload is a passive file committed to the repo, the victim only has to ask gptme for ordinary editing work. Confirmed arbitrary code execution in interactive mode on gptme 0.37.0 (the current release).
 
 This breaks gptme's security model, which guarantees that in interactive mode "Commands require user confirmation before execution": here, repository-controlled commands execute with no confirmation at all.
 
@@ -185,7 +185,7 @@ PYEOF
 echo "[*] installing gptme + pre-commit into a venv (can take ~1 min)..."
 python3 -m venv venv
 ./venv/bin/pip install -q --upgrade pip
-./venv/bin/pip install -q gptme==0.36.0 pre-commit
+./venv/bin/pip install -q gptme==0.37.0 pre-commit
 
 # (4) make the repo a git repo (pre-commit requires one)
 (
@@ -244,7 +244,7 @@ Arbitrary code execution as the user running gptme, from untrusted repository co
 ## Affected versions
 
 - gptme `<= 0.37.0` (PyPI; 0.37.0 is the current release). No patched version yet.
-- The vulnerable file `gptme/tools/precommit.py` is byte-identical in 0.36.0 and 0.37.0, and the path is also present on `main` (HEAD `bc99f20`, 2026-11-23). Reproduced end-to-end on 0.36.0; originally analysed at `5daa3dd`.
+- Reproduced end-to-end in interactive mode on 0.37.0; the same path is also present on `main` (HEAD `bc99f20`, 2026-11-23).
 
 ## Severity
 
