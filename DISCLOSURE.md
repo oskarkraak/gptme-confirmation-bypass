@@ -1,4 +1,4 @@
-# gptme security disclosure — pre-commit auto-execution RCE
+# gptme security disclosure — pre-commit auto-execution (arbitrary code execution)
 
 This is the vulnerability report for the issue reproduced in this repo (see
 `README.md`). It is organized by the fields of gptme's private advisory form
@@ -154,7 +154,8 @@ content plus ordinary agent use (no prompt injection, no privileges, no opt-in).
 Anyone who uses gptme on a repository they did not author — reviewing a PR,
 trying a cloned project — with a pre-commit runner installed is affected.
 Downstream consequences (credential theft, lateral movement, etc.) are a property
-of the host environment, not claimed here; RCE-as-the-user is sufficient for High.
+of the host environment, not claimed here; arbitrary code execution as the user
+is sufficient for High.
 ```
 
 ---
