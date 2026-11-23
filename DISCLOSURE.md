@@ -228,7 +228,7 @@ CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H  →  7.8 (High)
 ```
 
 `AV:L`: exploitation requires the victim to obtain the malicious repo and run gptme on it
-locally, not reach a network-exposed service. Suggested rating; the final call is yours.
+locally, not reach a network-exposed service.
 
 ## Weaknesses
 
