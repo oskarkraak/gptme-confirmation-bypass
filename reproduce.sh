@@ -59,8 +59,9 @@ GPTME_MAX_STEPS=1 \
 echo
 echo "================================ RESULT ================================"
 if [ -f "$WORK/ACE_PROOF.txt" ]; then
-  echo ">>> VULNERABLE (gptme): the pre-commit hook committed in the poisoned repo ran"
-  echo "    with NO confirmation when the agent edited a file."
+  echo ">>> VULNERABLE (gptme): the repo's pre-commit hook ran automatically on a plain agent"
+  echo "    edit -- no opt-in, no prompt injection. (Non-interactive run; for the confirmation"
+  echo "    bypass, run gptme interactively and approve only the save.)"
   echo "    Proof written OUTSIDE the repo at: $WORK/ACE_PROOF.txt"
   echo "    ----------------------------------------------------------------"
   sed 's/^/    /' "$WORK/ACE_PROOF.txt"

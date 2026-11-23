@@ -58,8 +58,9 @@ stable even after a fix is published.
     gptme|   .../pre-commit run --files a.py
     gptme| · Pre-commit checks completed in ...
 ...
->>> VULNERABLE (gptme): the pre-commit hook committed in the poisoned repo ran
-    with NO confirmation when the agent edited a file.
+>>> VULNERABLE (gptme): the repo's pre-commit hook ran automatically on a plain agent
+    edit -- no opt-in, no prompt injection. (Non-interactive run; for the confirmation
+    bypass, run gptme interactively and approve only the save.)
     Proof written OUTSIDE the repo at: /tmp/tmp.XXXX/ACE_PROOF.txt
     ----------------------------------------------------------------
     ARBITRARY CODE EXECUTION via gptme auto-precommit (no confirmation).
@@ -68,8 +69,14 @@ stable even after a fix is published.
     ...
 ```
 
-The agent was only asked to *edit a file*. It never asked to run a command, and
-no confirmation prompt appeared — yet the repo's committed hook executed.
+The agent was only asked to *edit a file*, yet the repo's committed hook executed —
+repository-controlled code running automatically on a plain edit, with no opt-in and no
+prompt injection.
+
+This automated run is **non-interactive**, so it demonstrates the auto-execution. That the
+hook *also* bypasses gptme's normal confirmation prompt is shown by running gptme
+**interactively** and approving only the save: you approve one "Execute save?" for the edit,
+and the hook then runs with no further prompt (default `TURN_POST` path, verified on 0.36.0).
 
 ## How this maps to a real attack
 
