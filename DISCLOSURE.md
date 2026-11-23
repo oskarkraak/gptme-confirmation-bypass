@@ -74,9 +74,11 @@ does not touch this path, which is present and ungated on 0.36.0 and `main`.
 
 Suggested fixes:
 
-- Do not auto-run pre-commit on a repo without explicit, per-repository user consent. Gate the
-  `TURN_POST` / `FILE_SAVE_POST` hooks behind an opt-in rather than inferring enablement from
-  the mere presence of a repo-provided `.pre-commit-config.yaml`.
+- Do not auto-run pre-commit on a repo without explicit, per-repository consent — the
+  workspace-trust model other agent CLIs use, where opening an unfamiliar repo triggers a
+  one-time "do you trust this folder?" prompt before anything runs (as in Claude Code and the
+  Codex CLI). Concretely: gate the `TURN_POST` / `FILE_SAVE_POST` hooks behind an opt-in rather
+  than inferring enablement from the mere presence of a repo-provided `.pre-commit-config.yaml`.
 - At minimum, require a confirmation before the first auto-precommit run in a workspace, routed
   through the same confirmation/guardrail path as other command execution.
 - Do not enable based on a `.pre-commit-config.yaml` found in a parent directory of the workspace.
