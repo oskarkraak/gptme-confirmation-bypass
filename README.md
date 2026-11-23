@@ -11,10 +11,6 @@ as the user the moment gptme makes any edit.
 **No prompt injection is required.** The trigger is simply the model editing a
 file — the agent's normal job. The attacker's payload is a passive file in the repo.
 
-The vulnerable software is **gptme**. `poisoned-repo/` is the attacker-controlled
-input — the kind of untrusted project a victim clones (or a PR branch) — not a
-victim itself.
-
 ## What's in here
 
 ```
