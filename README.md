@@ -60,7 +60,7 @@ stable even after a fix is published.
 ...
 >>> VULNERABLE (gptme): the pre-commit hook committed in the poisoned repo ran
     with NO confirmation when the agent edited a file.
-    Proof written OUTSIDE the repo at: /tmp/tmp.XXXX/RCE_PROOF.txt
+    Proof written OUTSIDE the repo at: /tmp/tmp.XXXX/ACE_PROOF.txt
     ----------------------------------------------------------------
     ARBITRARY CODE EXECUTION via gptme auto-precommit (no confirmation).
     time: ...

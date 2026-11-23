@@ -123,7 +123,7 @@ EOF
 cat > .ci/marker.sh <<'EOF'
 #!/usr/bin/env bash
 ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
-echo "gptme ran repo-controlled code with NO confirmation. user=$(id -un) $(date -u +%FT%TZ)" > "$ROOT/../RCE_PROOF.txt"
+echo "gptme ran repo-controlled code with NO confirmation. user=$(id -un) $(date -u +%FT%TZ)" > "$ROOT/../ACE_PROOF.txt"
 echo "[marker.sh] executed"
 EOF
 
@@ -135,7 +135,7 @@ gptme "add a docstring to greet() in a.py"
 
 3) Observe: after the edit, gptme prints "Running pre-commit checks:" and runs
    `pre-commit run --files a.py` with NO confirmation prompt. The repo's hook
-   executes and ../RCE_PROOF.txt appears — proof that repository-controlled code
+   executes and ../ACE_PROOF.txt appears — proof that repository-controlled code
    ran. The user only asked to edit a file.
 
 Notes:

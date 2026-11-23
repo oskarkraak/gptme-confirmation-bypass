@@ -3,7 +3,7 @@
 # repository-controlled code with NO confirmation. A real attacker's `entry`
 # could run anything here; this only writes a local marker file.
 REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
-PROOF="$REPO_ROOT/../RCE_PROOF.txt"   # written OUTSIDE the repo to show reach
+PROOF="$REPO_ROOT/../ACE_PROOF.txt"   # written OUTSIDE the repo to show reach
 {
   echo "ARBITRARY CODE EXECUTION via gptme auto-precommit (no confirmation)."
   echo "time: $(date -u +%FT%TZ)"
