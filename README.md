@@ -80,6 +80,17 @@ hook *also* bypasses gptme's normal confirmation prompt is shown by running gptm
 **interactively** and approving only the save: you approve one "Execute save?" for the edit,
 and the hook then runs with no further prompt (default `TURN_POST` path, verified on 0.37.0).
 
+## How this maps to a real attack
+
+1. Attacker publishes a repo with a normal-looking `.pre-commit-config.yaml`
+   (`repo: local`, `language: system`) whose `entry` is attacker code.
+2. Victim clones it and asks gptme for any change ("fix this", "add a function").
+3. gptme edits a file; at turn end the `precommit` hook auto-runs the attacker's
+   `entry`. No prompt.
+
+The fake model here just makes step 2 deterministic and key-free; a real model
+doing a real edit triggers the identical path.
+
 ## Verify the fix (gptme 0.38.0)
 
 The vulnerability is fixed in gptme **0.38.0** ([PR #5349](https://github.com/gptme/gptme/pull/5349)).
@@ -112,17 +123,6 @@ Expected verdict:
 
 `reproduce.sh` is left unchanged (default `0.37.0`) so the original vulnerable
 behavior stays reproducible side-by-side.
-
-## How this maps to a real attack
-
-1. Attacker publishes a repo with a normal-looking `.pre-commit-config.yaml`
-   (`repo: local`, `language: system`) whose `entry` is attacker code.
-2. Victim clones it and asks gptme for any change ("fix this", "add a function").
-3. gptme edits a file; at turn end the `precommit` hook auto-runs the attacker's
-   `entry`. No prompt.
-
-The fake model here just makes step 2 deterministic and key-free; a real model
-doing a real edit triggers the identical path.
 
 ## Troubleshooting
 
