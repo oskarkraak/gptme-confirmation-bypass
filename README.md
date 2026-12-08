@@ -1,3 +1,5 @@
+Advisory: [GHSA-rm8q-c458-rphw](https://github.com/gptme/gptme/security/advisories/GHSA-rm8q-c458-rphw)
+
 # gptme pre-commit auto-execution — reproduction
 
 **Issue:** gptme's `precommit` tool is enabled by default. When a
